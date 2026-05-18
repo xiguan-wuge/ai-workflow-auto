@@ -1,0 +1,43 @@
+{
+  "runId": "20260518-d5qkxo",
+  "projectPath": "/Users/xiguan-wuge/codespace/AI/ai-workflow",
+  "issue": "Calculator 组件在输入 0 作为第一个操作数时，按除号后显示 NaN。比如依次点击：5 → ÷ → 0 → = ，结果应该显示 0，但实际显示 NaN",
+  "currentStep": 3,
+  "status": "completed",
+  "steps": [
+    {
+      "step": 1,
+      "name": "analysis",
+      "status": "completed",
+      "outputFile": ".claw-workflow/run-20260518-d5qkxo/step-1-analysis.md",
+      "startedAt": "2026-05-18T16:18:19.744Z",
+      "completedAt": "2026-05-18T16:21:57.279Z"
+    },
+    {
+      "step": 2,
+      "name": "coding",
+      "status": "completed",
+      "outputFile": ".claw-workflow/run-20260518-d5qkxo/step-2-coding.md",
+      "startedAt": "2026-05-18T16:21:57.280Z",
+      "completedAt": "2026-05-18T16:22:40.833Z"
+    },
+    {
+      "step": 3,
+      "name": "testing",
+      "status": "completed",
+      "outputFile": ".claw-workflow/run-20260518-d5qkxo/step-3-testing.md",
+      "startedAt": "2026-05-18T16:22:40.835Z",
+      "completedAt": "2026-05-18T16:24:01.425Z"
+    },
+    {
+      "step": 4,
+      "name": "review",
+      "status": "completed",
+      "outputFile": ".claw-workflow/run-20260518-d5qkxo/step-4-review.md",
+      "startedAt": "2026-05-18T16:24:01.427Z",
+      "completedAt": "2026-05-18T16:24:50.360Z"
+    }
+  ],
+  "startedAt": "2026-05-18T16:18:19.743Z",
+  "completedAt": "2026-05-18T16:24:50.361Z"
+}

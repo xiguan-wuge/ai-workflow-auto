@@ -1,0 +1,32 @@
+workflow:
+  name: defect-to-review
+  description: 缺陷 → 分析 → 改代码 → 测试 → Review
+
+steps:
+  - name: analysis
+    engine: claude
+    model: sonnet
+    role: Analysis 工程师
+    description: 缺陷分析、定位文件/函数、根因分析
+
+  - name: coding
+    engine: claude
+    model: sonnet
+    role: Coder 工程师
+    description: 根据分析结果执行代码修改
+
+  - name: testing
+    engine: claude
+    model: sonnet
+    role: Testing 工程师
+    description: 运行测试、构建验证
+
+  - name: review
+    engine: claude
+    model: haiku
+    role: Review 工程师
+    description: 代码质量把关、最终 Review
+
+settings:
+  timeout: 600000  # 10 minutes per step
+  retry: 3         # max retries on failure
