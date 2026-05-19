@@ -1,0 +1,52 @@
+{
+  "runId": "20260518-ku6rbk",
+  "projectPath": "/Users/xiguan-wuge/codespace/AI/ai-workflow",
+  "issue": "在 packages/utils/src 中添加一个字符串工具函数：首字母大写 capitalize(str)",
+  "workflowType": "feature",
+  "currentStep": 4,
+  "status": "completed",
+  "steps": [
+    {
+      "step": 1,
+      "name": "requirements",
+      "status": "completed",
+      "outputFile": ".claw-workflow/run-20260518-ku6rbk/step-5-requirements.md",
+      "startedAt": "2026-05-18T16:42:53.285Z",
+      "completedAt": "2026-05-18T16:43:45.940Z"
+    },
+    {
+      "step": 2,
+      "name": "design",
+      "status": "completed",
+      "outputFile": ".claw-workflow/run-20260518-ku6rbk/step-6-design.md",
+      "startedAt": "2026-05-18T16:43:45.942Z",
+      "completedAt": "2026-05-18T16:44:15.817Z"
+    },
+    {
+      "step": 3,
+      "name": "coding",
+      "status": "completed",
+      "outputFile": ".claw-workflow/run-20260518-ku6rbk/step-2-coding.md",
+      "startedAt": "2026-05-18T16:44:15.818Z",
+      "completedAt": "2026-05-18T16:44:45.182Z"
+    },
+    {
+      "step": 4,
+      "name": "testing",
+      "status": "completed",
+      "outputFile": ".claw-workflow/run-20260518-ku6rbk/step-3-testing.md",
+      "startedAt": "2026-05-18T16:44:45.183Z",
+      "completedAt": "2026-05-18T16:45:22.795Z"
+    },
+    {
+      "step": 5,
+      "name": "review",
+      "status": "completed",
+      "outputFile": ".claw-workflow/run-20260518-ku6rbk/step-4-review.md",
+      "startedAt": "2026-05-18T16:45:22.797Z",
+      "completedAt": "2026-05-18T16:45:53.875Z"
+    }
+  ],
+  "startedAt": "2026-05-18T16:42:53.285Z",
+  "completedAt": "2026-05-18T16:45:53.876Z"
+}

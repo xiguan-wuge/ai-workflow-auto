@@ -1,8 +1,8 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { SessionManager } from '/tmp/claw-orchestrator/dist/src/session-manager.js';
-import type { WorkflowState, StepOutput } from './types.js';
-import { STEP_NAMES, STEP_PROMPTS } from './steps/prompts.js';
+import type { WorkflowState, StepOutput, StepName, WorkflowType } from './types.js';
+import { STEP_PROMPTS, getStepsForWorkflow } from './steps/prompts.js';
 
 const WORKFLOW_DIR = '.claw-workflow';
 
@@ -11,12 +11,14 @@ export class Coordinator {
   private runId: string;
   private projectPath: string;
   private issue: string;
+  private workflowType: WorkflowType;
   private state!: WorkflowState;
 
-  constructor(runId: string, projectPath: string, issue: string) {
+  constructor(runId: string, projectPath: string, issue: string, workflowType: WorkflowType = 'defect') {
     this.runId = runId;
     this.projectPath = projectPath;
     this.issue = issue;
+    this.workflowType = workflowType;
     this.manager = new SessionManager({ logger: { info: () => {}, warn: () => {}, error: () => {} } });
   }
 
@@ -38,13 +40,15 @@ export class Coordinator {
       this.state = JSON.parse(raw);
       console.log(`[Team Lead] Resuming run ${this.runId} at step ${this.state.currentStep}`);
     } else {
+      const stepNames = getStepsForWorkflow(this.workflowType);
       this.state = {
         runId: this.runId,
         projectPath: this.projectPath,
         issue: this.issue,
+        workflowType: this.workflowType,
         currentStep: 0,
         status: 'running',
-        steps: STEP_NAMES.map((name, i) => ({
+        steps: stepNames.map((name, i) => ({
           step: i + 1,
           name,
           status: 'pending',
@@ -61,8 +65,13 @@ export class Coordinator {
     fs.writeFileSync(statePath, JSON.stringify(this.state, null, 2));
   }
 
+  private getModelForStep(stepName: string): string {
+    if (stepName === 'review') return 'haiku';
+    return 'sonnet';
+  }
+
   private async runStep(stepName: string, stepIndex: number, previousOutput?: string): Promise<string> {
-    const stepNames: readonly string[] = STEP_NAMES;
+    const stepNames = getStepsForWorkflow(this.workflowType);
     const stepNum = stepIndex + 1;
     const sessionName = `workflow-${this.runId}-${stepName}`;
 
@@ -78,26 +87,27 @@ export class Coordinator {
         name: sessionName,
         cwd: this.projectPath,
         engine: 'claude',
-        model: stepName === 'review' ? 'haiku' : 'sonnet',
+        model: this.getModelForStep(stepName),
         permissionMode: 'acceptEdits',
         effort: 'medium',
       });
 
-      const systemPrompt = STEP_PROMPTS[stepName as keyof typeof STEP_PROMPTS];
-      let userMessage = `项目路径: ${this.projectPath}\n缺陷描述: ${this.issue}`;
+      const systemPrompt = STEP_PROMPTS[stepName as StepName];
+      let userMessage: string;
 
-      if (previousOutput) {
-        userMessage += `\n\n=== 上一步输出 ===\n${previousOutput}`;
-      }
-
-      if (stepName === 'review' && this.state.steps[0].status === 'completed') {
-        userMessage = `这是最终 Review。请综合所有步骤的输出，给出评审结论。\n\n缺陷描述: ${this.issue}\n\n`;
+      if (stepName === 'review') {
+        userMessage = `这是最终 Review。请综合所有步骤的输出，给出评审结论。\n\n任务描述: ${this.issue}\n\n`;
         for (let i = 0; i < this.state.steps.length - 1; i++) {
           const prev = this.state.steps[i];
           if (prev.status === 'completed' && fs.existsSync(prev.outputFile)) {
             const content = fs.readFileSync(prev.outputFile, 'utf-8');
             userMessage += `\n=== ${prev.name.toUpperCase()} 输出 ===\n${content}`;
           }
+        }
+      } else {
+        userMessage = `项目路径: ${this.projectPath}\n任务描述: ${this.issue}`;
+        if (previousOutput) {
+          userMessage += `\n\n=== 上一步输出 ===\n${previousOutput}`;
         }
       }
 
@@ -132,14 +142,11 @@ export class Coordinator {
   async run(): Promise<void> {
     await this.initialize();
 
+    const stepNames = getStepsForWorkflow(this.workflowType);
     let previousOutput: string | undefined;
 
-    for (let i = this.state.currentStep; i < STEP_NAMES.length; i++) {
-      const stepName = STEP_NAMES[i];
-
-      if (this.state.currentStep > 0 && i === this.state.currentStep) {
-        previousOutput = fs.readFileSync(this.getStepOutputFile(stepName), 'utf-8').split('=== ')[0] || undefined;
-      }
+    for (let i = this.state.currentStep; i < stepNames.length; i++) {
+      const stepName = stepNames[i];
 
       if (i > 0) {
         const prevStep = this.state.steps[i - 1];
@@ -174,7 +181,11 @@ export class Coordinator {
   }
 
   async getReport(): Promise<string> {
-    const lines: string[] = [`# Workflow Report: ${this.runId}\n`, `**Status**: ${this.state.status}\n`];
+    const lines: string[] = [
+      `# Workflow Report: ${this.runId}\n`,
+      `**Type**: ${this.state.workflowType}\n`,
+      `**Status**: ${this.state.status}\n`,
+    ];
 
     for (const step of this.state.steps) {
       if (fs.existsSync(step.outputFile)) {
@@ -186,3 +197,5 @@ export class Coordinator {
     return lines.join('\n');
   }
 }
+
+const STEP_NAMES = ['analysis', 'coding', 'testing', 'review', 'requirements', 'design', 'design_coding'] as const;
